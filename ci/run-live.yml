@@ -1,0 +1,38 @@
+name: run-against-tiger-cloud
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+
+      - name: Seed live context data
+        run: python seed.py
+      - name: Agent session over MCP (stdio)
+        run: python agent_session.py 2> results/mcp_server_stderr.log
+      - name: Tiger CLI walkthrough
+        env:
+          TIGER_PUBLIC_KEY: ${{ secrets.TIGER_PUBLIC_KEY }}
+          TIGER_SECRET_KEY: ${{ secrets.TIGER_SECRET_KEY }}
+          TIGER_SERVICE_ID: ${{ secrets.TIGER_SERVICE_ID }}
+          TIGER_PASSWORD_STORAGE: none
+        run: |
+          curl -fsSL https://cli.tigerdata.com | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          ./tiger_cli_demo.sh | tee results/tiger_cli.txt
+      - name: Commit live results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "Live run results from Tiger Cloud ($(date -u +%FT%TZ))" || echo "no changes"
+          git push

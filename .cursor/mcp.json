@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "tiger": { "command": "tiger", "args": ["mcp", "start"] },
+    "tiger-context": {
+      "command": "python",
+      "args": ["tiger_context_mcp.py"],
+      "env": { "DATABASE_URL": "${env:DATABASE_URL}" }
+    }
+  }
+}
