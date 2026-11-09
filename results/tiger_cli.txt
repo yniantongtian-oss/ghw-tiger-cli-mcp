@@ -1,0 +1,8 @@
+
+$ tiger version
+./tiger_cli_demo.sh: line 6: tiger: command not found
+
+$ tiger mcp list
+./tiger_cli_demo.sh: line 6: tiger: command not found
+
+(not authenticated: run 'tiger auth login' to enable service_* and db_* commands)
