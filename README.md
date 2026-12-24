@@ -46,8 +46,28 @@ python seed.py            # 24h of per-minute metrics for 4 hosts, with an incid
 python agent_session.py   # MCP client session -> results/mcp_session.md
 curl -fsSL https://cli.tigerdata.com | sh && tiger auth login && ./tiger_cli_demo.sh
 ```
-`ci/run-live.yml` does all of this in GitHub Actions against the live service (secrets: `DATABASE_URL`, optional `TIGER_PUBLIC_KEY`,
-`TIGER_SECRET_KEY`, `TIGER_SERVICE_ID`). Copy it to `.github/workflows/` to enable it.
+`.github/workflows/run-live.yml` does all of this in GitHub Actions against the live service (secrets: `DATABASE_URL`, optional `TIGER_PUBLIC_KEY`,
+`TIGER_SECRET_KEY`, `TIGER_SERVICE_ID`). Use **Actions → run-against-tiger-cloud → Run workflow** to launch the existing manual workflow.
 
 ## Stack
 Tiger Cloud (TimescaleDB) · Model Context Protocol (Python SDK, FastMCP, stdio) · Tiger CLI + Tiger MCP · psycopg 3
+
+## Offline reports
+
+Compare archived results with Python 3.10+ and the standard library. Clone this repo and any of the three companion projects as siblings under one directory. Run these commands from that directory.
+
+```sh
+python ghw-tiger-cli-mcp/report_overview.py
+python ghw-tiger-cli-mcp/report_overview.py --root . --require-all
+```
+
+The JSON output lists source paths, metrics and a status for each report. A missing checkout or unreadable report leaves the others available. The second command returns exit code 1 for an incomplete set. The reader opens saved files only. It never starts a server, downloads models, applies a schema or queries the cloud.
+
+| Checkout | Saved measurement |
+| --- | --- |
+| [Hypertable](https://github.com/yniantongtian-oss/ghw-tiger-hypertable) | Number of hourly weather observations |
+| This project | MCP protocol, number of calls and distinct tools called |
+| [Streaming](https://github.com/yniantongtian-oss/ghw-tiger-streaming) | Event and wiki counts in the saved snapshot |
+| [Vector search](https://github.com/yniantongtian-oss/ghw-tiger-pgvector) | Number of stories and monthly chunks |
+
+The snapshots can come from different runs. Tool call counts include failed attempts, including the read-only demonstration. Run `python -m unittest` inside each project for offline checks.
